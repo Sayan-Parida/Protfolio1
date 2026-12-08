@@ -1,4 +1,6 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const [html, css, graphics, staircase, guards, portfolio, font, fontLicense] = await Promise.all([
@@ -11,4 +13,6 @@ const offlineCss = css.replace('instrument-sans-latin.woff2', `data:font/woff2;b
 const offline = html
   .replace('<link rel="stylesheet" href="portfolio.css">', () => `<!--\n${fontLicense.trim()}\n-->\n<style>\n${offlineCss}</style>`)
   .replace('<script type="module" src="portfolio.js"></script>', () => `<script>\n(() => {\n${script}\n})();\n</script>`);
-await writeFile(process.argv[2] ?? new URL('../switchback.html', import.meta.url), offline);
+const output = process.argv[2] ? pathToFileURL(resolve(process.argv[2])) : new URL('../switchback.html', import.meta.url);
+await writeFile(output, offline);
+await copyFile(new URL('sayan-parida-resume.pdf', import.meta.url), new URL('sayan-parida-resume.pdf', output));
